@@ -1,10 +1,10 @@
-# PrintMaster v0.32.0 - SQLite Time Format Fix
+# PrintMaster v0.32.0 - SQLite Timestamp Compatibility Fixes
 
 ## 1. Project Overview
 
 This is a custom maintenance build based on the official PrintMaster Server v0.32.0 source code.
 
-The purpose of this modification is to address a SQLite timestamp compatibility issue that caused HTTP 500 errors when viewing printer/device information.
+This maintenance branch contains two related SQLite timestamp compatibility fixes: the original device timestamp scanning issue and a separate metrics timestamp parsing issue.
 
 This is an independent community modification. It is not an official release from PrintMaster-Org.
 
@@ -14,11 +14,10 @@ This is an independent community modification. It is not an official release fro
 | Base version | Server v0.32.0 |
 | Base commit | `27bbb310ce6efc4b06bc3dc8661c1410d2624e4b` |
 | Custom branch | `fix/v0.32.0-sqlite-time` |
-| Local build image | `printmaster-server:0.32.0-timefix` |
+| Current image tag | `ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.2` |
 | GitHub Fork | https://github.com/LeonWang-Git/printmaster |
-| Published image | `ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1` |
 | GHCR visibility | Public |
-| Image digest | `sha256:08d6bac895f4036cd1730c695c9489881f92aa721ce9781c5b27d01a9aab58ec` |
+| Image digest | `sha256:ecc9904f7378218e7177fbca85a2d520dc5fe0ba8201f9e93ec06090b7d0ef8f` |
 | SQLite driver | `modernc.org/sqlite v1.61.0` |
 
 ## 2. Original Problem
@@ -62,7 +61,7 @@ This custom modification adds explicit SQLite time-format and UTC timezone param
 
 ## 4. Code Changes
 
-Only one application source file was modified:
+For release `.1`, one application source file was modified:
 
 ```text
 server/storage/sqlite.go
@@ -105,85 +104,159 @@ connStr += fmt.Sprintf("?_busy_timeout=%d&_foreign_keys=ON&_time_format=sqlite&_
 
 No database schema changes or printer-agent source changes were made.
 
+### Release .2 - Metrics timestamp parser
+
+Release `.2` addresses a separate timestamp parsing problem discovered after the `.1` fix.
+
+SQLite aggregate and window queries can return timestamp values as strings, including:
+
+```text
+2026-11-28 08:52:23.2574249+00:00
+```
+
+The original `parseMetricTimestamp` function did not recognize this representation.
+
+The following files were changed:
+
+```text
+server/storage/telemetry.go
+server/storage/telemetry_test.go
+```
+
+The parser now supports:
+
+- RFC3339Nano timestamps.
+- SQLite timestamp strings with ISO timezone offsets.
+- Legacy Go timestamp strings with timezone and offset representations.
+- Timestamps without fractional seconds.
+
+A new `TestParseMetricTimestamp` test covers supported formats and invalid input.
+
+No database schema changes or printer-agent source changes were made.
+
 ## 5. Build Instructions
 
-Build the custom Docker image from the repository root:
+Build the `.2` custom Docker image from the repository root, using the
+`v0.32.0-timefix.2` source tag:
 
 ```bash
+git checkout v0.32.0-timefix.2
+
 sudo docker build \
+  --build-arg VERSION=0.32.0-timefix.2 \
+  --build-arg BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --build-arg GIT_COMMIT=b1559598c7630a1dc440db533bcbc9188a739e2c \
+  --build-arg BUILD_TYPE=release \
+  -t ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.2 \
   -f server/Dockerfile \
-  -t printmaster-server:0.32.0-timefix \
-  --build-arg VERSION=0.32.0 \
-  --build-arg BUILD_TYPE=custom \
-  --build-arg GIT_COMMIT=27bbb310ce6efc4b06bc3dc8661c1410d2624e4b \
   .
 ```
 
-The resulting image can be used in Docker Compose:
+Docker Compose example:
 
 ```yaml
 services:
   printmaster-server:
-    image: printmaster-server:0.32.0-timefix
+    image: ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.2
 ```
 
-Keep the original official image available as a separate image tag if rollback is required.
+Keep the original official image available as a separate image tag if
+rollback is required.
 
-## 5.1 Published Docker Image
+## 5.1 Published Docker Images
 
-A public Docker image is available from GitHub Container Registry (GHCR).
+The custom images are published publicly through GitHub Container
+Registry (GHCR).
+
+### Current release: v0.32.0-timefix.2
 
 **Image:**
 
-`ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1`
+```text
+ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.2
+```
 
 **Pull command:**
 
-    docker pull ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1
-
-**Docker Compose example:**
-
-    services:
-      printmaster-server:
-        image: ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1
+```bash
+docker pull ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.2
+```
 
 **Image digest:**
 
-`sha256:08d6bac895f4036cd1730c695c9489881f92aa721ce9781c5b27d01a9aab58ec`
+```text
+sha256:ecc9904f7378218e7177fbca85a2d520dc5fe0ba8201f9e93ec06090b7d0ef8f
+```
 
-The image is publicly accessible and does not require GHCR authentication to pull.
+**Build information:**
 
-This is a community-maintained build based on upstream PrintMaster Server v0.32.0.
-It is not an official PrintMaster-Org image.
+| Item | Value |
+|---|---|
+| Git tag | `v0.32.0-timefix.2` |
+| Git commit | `b1559598c7630a1dc440db533bcbc9188a739e2c` |
+| Build type | `release` |
+| Go version | `go1.27.3` |
+| Platform | `linux/amd64` |
+
+### Previous release: v0.32.0-timefix.1
+
+```text
+ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1
+```
+
+Digest:
+
+```text
+sha256:08d6bac895f4036cd1730c695c9489881f92aa721ce9781c5b27d01a9aab58ec
+```
+
+Both images are publicly accessible and do not require GHCR authentication
+to pull.
+
+These are community-maintained builds based on upstream PrintMaster
+Server v0.32.0. They are not official PrintMaster-Org images.
 
 ---
 
 ## 6. Verification Results
 
-### Confirmed
+### Release .1 - SQLite device timestamp compatibility
+
+Confirmed:
 
 - The custom server image builds successfully.
 - The server starts successfully.
 - Printer agents can connect and report device information.
 - Device records are successfully stored.
-- The device information page no longer produces the original HTTP 500 error.
+- The original device information HTTP 500 error is resolved.
 - Device information can be displayed normally.
 
-### Known Issue Requiring Further Investigation
+### Release .2 - Metrics timestamp compatibility
 
-A separate metrics timestamp parsing warning was observed:
+Confirmed:
 
-```text
-Failed to get metrics bounds
-error=parse minimum metric timestamp:
-invalid metric timestamp "2026-11-28 08:52:23.2574249+00:00"
-```
+- `TestParseMetricTimestamp` passes.
+- The complete `server/storage` Go package test suite passes.
+- The complete Server Go module test suite (`go test ./...`) passes.
+- All 16 Server Go packages pass.
+- The `.2` Docker image builds successfully.
+- The binary reports the expected version, Git commit, build type,
+  Go version, and platform.
+- The image was pushed to GHCR and its remote manifest was verified.
 
-This indicates that another part of the application may not accept the timestamp representation returned by SQLite.
+The `.2` release resolves the metrics timestamp parsing issue documented
+as a known issue in `.1`.
 
-This issue did not reproduce the original device information HTTP 500 error, but metrics timestamp compatibility requires additional investigation.
+### Test scope and limitations
 
-Therefore, this release should be considered a targeted fix for the device timestamp scanning issue, not a complete resolution of every timestamp-related issue.
+The Go Server module tests were run using Go `1.27.3`.
+
+The repository-level JavaScript, Playwright, and other non-Go test suites
+were not verified as part of this release validation. The host did not
+have Node.js installed.
+
+These results establish successful Go Server module testing; they should
+not be interpreted as a claim that every project test suite was run.
 
 ## 7. Version Management
 
@@ -193,7 +266,8 @@ This custom modification is maintained separately from the upstream development 
 |---|---|
 | `main` | Tracks the upstream latest development version |
 | `fix/v0.32.0-sqlite-time` | Custom fixes based on v0.32.0 |
-| `v0.32.0-timefix.1` | First published custom fix release |
+| `v0.32.0-timefix.1` | First custom release: SQLite device timestamp compatibility |
+| `v0.32.0-timefix.2` | Second custom release: metrics timestamp parser compatibility |
 
 The original upstream v0.32.0 source remains identifiable through commit:
 
