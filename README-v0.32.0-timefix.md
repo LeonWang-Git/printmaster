@@ -14,7 +14,11 @@ This is an independent community modification. It is not an official release fro
 | Base version | Server v0.32.0 |
 | Base commit | `27bbb310ce6efc4b06bc3dc8661c1410d2624e4b` |
 | Custom branch | `fix/v0.32.0-sqlite-time` |
-| Custom image | `printmaster-server:0.32.0-timefix` |
+| Local build image | `printmaster-server:0.32.0-timefix` |
+| GitHub Fork | https://github.com/LeonWang-Git/printmaster |
+| Published image | `ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1` |
+| GHCR visibility | Public |
+| Image digest | `sha256:08d6bac895f4036cd1730c695c9489881f92aa721ce9781c5b27d01a9aab58ec` |
 | SQLite driver | `modernc.org/sqlite v1.61.0` |
 
 ## 2. Original Problem
@@ -125,6 +129,35 @@ services:
 
 Keep the original official image available as a separate image tag if rollback is required.
 
+## 5.1 Published Docker Image
+
+A public Docker image is available from GitHub Container Registry (GHCR).
+
+**Image:**
+
+`ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1`
+
+**Pull command:**
+
+    docker pull ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1
+
+**Docker Compose example:**
+
+    services:
+      printmaster-server:
+        image: ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1
+
+**Image digest:**
+
+`sha256:08d6bac895f4036cd1730c695c9489881f92aa721ce9781c5b27d01a9aab58ec`
+
+The image is publicly accessible and does not require GHCR authentication to pull.
+
+This is a community-maintained build based on upstream PrintMaster Server v0.32.0.
+It is not an official PrintMaster-Org image.
+
+---
+
 ## 6. Verification Results
 
 ### Confirmed
@@ -160,7 +193,7 @@ This custom modification is maintained separately from the upstream development 
 |---|---|
 | `main` | Tracks the upstream latest development version |
 | `fix/v0.32.0-sqlite-time` | Custom fixes based on v0.32.0 |
-| `v0.32.0-timefix.1` | Planned first custom fix release |
+| `v0.32.0-timefix.1` | First published custom fix release |
 
 The original upstream v0.32.0 source remains identifiable through commit:
 
