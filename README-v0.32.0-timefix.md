@@ -14,10 +14,10 @@ This is an independent community modification. It is not an official release fro
 | Base version | Server v0.32.0 |
 | Base commit | `27bbb310ce6efc4b06bc3dc8661c1410d2624e4b` |
 | Custom branch | `fix/v0.32.0-sqlite-time` |
-| Latest published image tag | `ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.2` |
+| Latest published image tag | `ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.3` |
 | GitHub Fork | https://github.com/LeonWang-Git/printmaster |
 | GHCR visibility | Public |
-| Image digest | `sha256:ecc9904f7378218e7177fbca85a2d520dc5fe0ba8201f9e93ec06090b7d0ef8f` |
+| Image digest | `sha256:82f52de8cfde87b52c695a3746e93f96f5f3ac58bf6a70eae185c579d5838f35` |
 | SQLite driver | `modernc.org/sqlite v1.61.0` |
 
 ## 2. Original Problem
@@ -159,8 +159,8 @@ The fix applies table-specific widths without changing the shared
 No JavaScript behavior, API, database schema, or printer-agent code was
 changed by this UI fix.
 
-This UI change is currently committed in the maintenance branch but has
-not yet been assigned a formal release tag or published as a GHCR image.
+This UI fix was included in the formal release `v0.32.0-timefix.3`,
+which has been published to GitHub Container Registry (GHCR).
 
 ## 5. Build Instructions
 
@@ -196,7 +196,39 @@ rollback is required.
 The custom images are published publicly through GitHub Container
 Registry (GHCR).
 
-### Current release: v0.32.0-timefix.2
+### Current release: v0.32.0-timefix.3
+
+**Image:**
+
+```text
+ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.3
+```
+
+**Pull command:**
+
+```bash
+docker pull ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.3
+```
+
+**Image digest:**
+
+```text
+sha256:82f52de8cfde87b52c695a3746e93f96f5f3ac58bf6a70eae185c579d5838f35
+```
+
+**Build information:**
+
+| Item | Value |
+|---|---|
+| Git tag | `v0.32.0-timefix.3` |
+| Git commit | `288726a52f033db3a10aee79c3bcac4651f46720` |
+| Build type | `release` |
+| Build time | `2026-12-02T07:55:35Z` |
+| Go version | `go1.27.3` |
+| Platform | `linux/amd64` |
+| Docker image ID | `sha256:5468dc6b90c81def54b4e25749cde844da0d55f65f2d5d1d160e6727ec9e2fa5` |
+
+### Previous release: v0.32.0-timefix.2
 
 **Image:**
 
@@ -226,7 +258,7 @@ sha256:ecc9904f7378218e7177fbca85a2d520dc5fe0ba8201f9e93ec06090b7d0ef8f
 | Go version | `go1.27.3` |
 | Platform | `linux/amd64` |
 
-### Previous release: v0.32.0-timefix.1
+### Earlier release: v0.32.0-timefix.1
 
 ```text
 ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.1
@@ -269,6 +301,20 @@ Confirmed:
 - The action buttons are visible and usable.
 - The existing production image and container were not replaced during testing.
 
+### Release .3 - Admin Web UI layout fix
+
+Confirmed:
+
+- The Users table displays all three row action buttons.
+- The Tenants table displays all six row action buttons.
+- Both pages were tested successfully in a browser using the locally built
+  `v0.32.0-ui-test.3` image.
+- The formal `.3` image was built from the tagged source commit.
+- The formal image reports the expected version, Git commit, build type,
+  Go version, and platform.
+- The image was pushed to GHCR and its remote manifest digest was verified.
+- The Git tag `v0.32.0-timefix.3` was pushed to the GitHub Fork.
+
 ### Release .2 - Metrics timestamp compatibility
 
 Confirmed:
@@ -306,7 +352,7 @@ This custom modification is maintained separately from the upstream development 
 | `fix/v0.32.0-sqlite-time` | Custom fixes based on v0.32.0 |
 | `v0.32.0-timefix.1` | First custom release: SQLite device timestamp compatibility |
 | `v0.32.0-timefix.2` | Second custom release: metrics timestamp parser compatibility |
-| `9f876152` | Admin Users and Tenants action button layout fix (committed, not yet released) |
+| `v0.32.0-timefix.3` | Third custom release: Admin Users and Tenants action button layout fix |
 
 The original upstream v0.32.0 source remains identifiable through commit:
 
