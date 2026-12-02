@@ -36,9 +36,9 @@ func NewSQLiteStore(dbPath string) (*SQLiteStore, error) {
 	if dbPath != ":memory:" {
 		// WAL mode allows concurrent reads while writing
 		// _txlock=immediate acquires write lock at transaction start, reducing contention
-		connStr += fmt.Sprintf("?_busy_timeout=%d&_journal_mode=WAL&_synchronous=NORMAL&_cache_size=-64000&_foreign_keys=ON&_txlock=immediate", busyTimeoutMS)
+		connStr += fmt.Sprintf("?_busy_timeout=%d&_journal_mode=WAL&_synchronous=NORMAL&_cache_size=-64000&_foreign_keys=ON&_txlock=immediate&_time_format=sqlite&_timezone=UTC", busyTimeoutMS)
 	} else {
-		connStr += fmt.Sprintf("?_busy_timeout=%d&_foreign_keys=ON", busyTimeoutMS)
+		connStr += fmt.Sprintf("?_busy_timeout=%d&_foreign_keys=ON&_time_format=sqlite&_timezone=UTC", busyTimeoutMS)
 	}
 
 	// Open database
