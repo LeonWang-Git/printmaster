@@ -6650,6 +6650,18 @@ select:focus {
   letter-spacing: 0.5px;
 }
 
+/* Ensure the Users table has enough room for all row actions */
+.users-table th.actions-col,
+.users-table td.actions-col {
+  width: 140px;
+}
+
+/* Ensure all tenant row actions remain visible */
+.tenants-table th.actions-col,
+.tenants-table td.actions-col {
+  width: 440px;
+}
+
 .users-table .user-cell {
   display: flex;
   align-items: center;
