@@ -26,7 +26,13 @@ func metricEligibilitySQL() string {
 func parseMetricTimestamp(value string) (time.Time, error) {
 	// SQLite aggregates/window projections can lose the DATETIME column type
 	// and return the stored Go timestamp text instead of a time.Time.
-	for _, layout := range []string{time.RFC3339Nano, "2006-01-02 15:04:05.999999999 -0700 MST", "2006-01-02 15:04:05"} {
+	for _, layout := range []string{
+		time.RFC3339Nano,
+		"2006-01-02 15:04:05.999999999-07:00",
+		"2006-01-02 15:04:05.999999999 -0700 -0700",
+		"2006-01-02 15:04:05.999999999 -0700 MST",
+		"2006-01-02 15:04:05",
+	} {
 		if timestamp, err := time.Parse(layout, value); err == nil {
 			return timestamp, nil
 		}

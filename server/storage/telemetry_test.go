@@ -254,3 +254,59 @@ func TestSharedTelemetryCounterResets(t *testing.T) {
 		})
 	}
 }
+
+func TestParseMetricTimestamp(t *testing.T) {
+	tests := []struct {
+		name      string
+		value     string
+		want      time.Time
+		wantError bool
+	}{
+		{
+			name:  "RFC3339Nano",
+			value: "2026-11-28T08:52:23.2574249Z",
+			want:  time.Date(2026, 11, 28, 8, 52, 23, 257424900, time.UTC),
+		},
+		{
+			name:  "SQLite timestamp with ISO offset",
+			value: "2026-11-28 08:52:23.2574249+00:00",
+			want:  time.Date(2026, 11, 28, 8, 52, 23, 257424900, time.UTC),
+		},
+		{
+			name:  "legacy Go timestamp",
+			value: "2026-11-28 03:52:23.2979367 -0500 -0500",
+			want:  time.Date(2026, 11, 28, 8, 52, 23, 297936700, time.UTC),
+		},
+		{
+			name:  "timestamp without fractional seconds",
+			value: "2026-11-28 08:52:23",
+			want:  time.Date(2026, 11, 28, 8, 52, 23, 0, time.UTC),
+		},
+		{
+			name:      "invalid timestamp",
+			value:     "not-a-timestamp",
+			wantError: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseMetricTimestamp(tc.value)
+
+			if tc.wantError {
+				if err == nil {
+					t.Fatalf("expected an error, got %v", got)
+				}
+				return
+			}
+
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+
+			if !got.Equal(tc.want) {
+				t.Fatalf("got %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
