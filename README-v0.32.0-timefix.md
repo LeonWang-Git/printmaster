@@ -4,7 +4,7 @@
 
 This is a custom maintenance build based on the official PrintMaster Server v0.32.0 source code.
 
-This maintenance branch contains two related SQLite timestamp compatibility fixes: the original device timestamp scanning issue and a separate metrics timestamp parsing issue.
+This maintenance branch contains two SQLite timestamp compatibility fixes and one Admin Web UI layout fix: the original device timestamp scanning issue, a separate metrics timestamp parsing issue, and clipped row action buttons in the Users and Tenants management tables.
 
 This is an independent community modification. It is not an official release from PrintMaster-Org.
 
@@ -14,7 +14,7 @@ This is an independent community modification. It is not an official release fro
 | Base version | Server v0.32.0 |
 | Base commit | `27bbb310ce6efc4b06bc3dc8661c1410d2624e4b` |
 | Custom branch | `fix/v0.32.0-sqlite-time` |
-| Current image tag | `ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.2` |
+| Latest published image tag | `ghcr.io/leonwang-git/printmaster-server:v0.32.0-timefix.2` |
 | GitHub Fork | https://github.com/LeonWang-Git/printmaster |
 | GHCR visibility | Public |
 | Image digest | `sha256:ecc9904f7378218e7177fbca85a2d520dc5fe0ba8201f9e93ec06090b7d0ef8f` |
@@ -134,6 +134,34 @@ A new `TestParseMetricTimestamp` test covers supported formats and invalid input
 
 No database schema changes or printer-agent source changes were made.
 
+### Admin Web UI - Users and Tenants action buttons
+
+A separate UI layout issue affected the Admin management tables.
+
+The Users and Tenants tables use fixed table layout. Their Actions columns
+were configured with a width of `1%`, which caused the columns to become
+too narrow. The action buttons extended beyond their cells and were clipped.
+
+The following file was changed:
+
+```text
+server/web/style.css
+```
+
+The fix applies table-specific widths without changing the shared
+`.simple-table` or `.actions-col` rules:
+
+| Table | Action column width |
+|---|---:|
+| Admin → Users | `140px` |
+| Admin → Tenants | `440px` |
+
+No JavaScript behavior, API, database schema, or printer-agent code was
+changed by this UI fix.
+
+This UI change is currently committed in the maintenance branch but has
+not yet been assigned a formal release tag or published as a GHCR image.
+
 ## 5. Build Instructions
 
 Build the `.2` custom Docker image from the repository root, using the
@@ -231,6 +259,16 @@ Confirmed:
 - The original device information HTTP 500 error is resolved.
 - Device information can be displayed normally.
 
+### Admin Web UI - Users and Tenants
+
+Confirmed:
+
+- The Users table displays all three row action buttons.
+- The Tenants table displays all six row action buttons.
+- Both pages were tested in a browser using a locally built test image.
+- The action buttons are visible and usable.
+- The existing production image and container were not replaced during testing.
+
 ### Release .2 - Metrics timestamp compatibility
 
 Confirmed:
@@ -268,6 +306,7 @@ This custom modification is maintained separately from the upstream development 
 | `fix/v0.32.0-sqlite-time` | Custom fixes based on v0.32.0 |
 | `v0.32.0-timefix.1` | First custom release: SQLite device timestamp compatibility |
 | `v0.32.0-timefix.2` | Second custom release: metrics timestamp parser compatibility |
+| `9f876152` | Admin Users and Tenants action button layout fix (committed, not yet released) |
 
 The original upstream v0.32.0 source remains identifiable through commit:
 
